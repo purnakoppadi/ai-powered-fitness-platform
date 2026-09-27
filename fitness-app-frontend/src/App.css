@@ -1,0 +1,5 @@
+/* This file is no longer used. All styling is handled by:
+   - src/index.css (global reset)
+   - src/theme.js (MUI theme)
+   - Component-level MUI sx props
+*/

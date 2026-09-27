@@ -1,0 +1,33 @@
+spring:
+
+  application:
+    name: activityservice
+
+
+  mongodb:
+    uri: ${MONGODB_ACTIVITY_URI}
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: 5672
+    username: guest
+    password: ${RABBITMQ_PASSWORD}
+
+
+server:
+  port: 8082
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL}
+
+
+rabbitmq:
+  exchange:
+    name: fitness.exchange
+  queue:
+    name: activity.queue
+  routing:
+    key: activity.tracking

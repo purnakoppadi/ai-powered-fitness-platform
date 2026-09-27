@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: aiservice
+
+
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL}
+
+#  mongodb:
+#    uri: <REDACTED_MONGODB_URI>
+#
+#  rabbitmq:
+#    host: localhost
+#    port: 5672
+#    username: guest
+#    password: ${RABBITMQ_PASSWORD}
+#
+#eureka:
+#  client:
+#    service-url:
+#      defaultZone: http://localhost:8761/eureka
+#
+#
+#server:
+#  port: 8083
+#
+#
+#rabbitmq:
+#  exchange:
+#    name: fitness.exchange
+#  queue:
+#    name: activity.queue
+#  routing:
+#    key: activity.tracking
+#
+#gemini:
+#  api:
+#    url: ${GEMINI_API_URL}
+#    key: ${GEMINI_API_KEY}

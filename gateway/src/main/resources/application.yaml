@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: gateway
+
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL}
+
+#  cloud:
+#    gateway:
+#      server:
+#        webflux:
+#          routes:
+#
+#            - id: userservice
+#              uri: lb://USERSERVICE
+#              predicates:
+#                - Path=/api/users/**
+#
+#            - id: activityservice
+#              uri: lb://ACTIVITYSERVICE
+#              predicates:
+#                - Path=/api/activities/**
+#
+#            - id: aiservice
+#              uri: lb://AISERVICE
+#              predicates:
+#                - Path=/api/recommendations/**
+#
+#eureka:
+#  client:
+#    service-url:
+#      defaultZone: http://localhost:8761/eureka
+#
+#server:
+#  port: 8080
