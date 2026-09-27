@@ -3,4 +3,8 @@ spring:
     name: userservice
 
   config:
-    import: optional:configserver:${CONFIG_SERVER_URL}
+    import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+
+eureka:
+  instance:
+    hostname: ${HOSTNAME:localhost}
