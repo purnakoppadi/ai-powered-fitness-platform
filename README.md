@@ -460,26 +460,6 @@ Cloudflare
 
 ---
 
-# 📸 Screenshots
-
-Recommended screenshots to add later:
-
-```text
-screenshots/
-├── dashboard.png
-├── login.png
-├── activity.png
-└── recommendations.png
-```
-
-Then reference them like:
-
-```markdown
-![Dashboard](./screenshots/dashboard.png)
-```
-
----
-
 # 📊 What I Learned
 
 This project gave me practical experience with:
