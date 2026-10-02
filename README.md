@@ -257,6 +257,19 @@ Azure Container Instances do not have native managed HTTPS certificates like Azu
 
 ---
 
+> Built and engineered by Purna Sai Koppadi as a major full-stack cloud-native project.
+
+---
+
 <div align="center">
-  <i>Built to demonstrate production-ready software engineering, cloud architecture, and microservice design patterns.</i>
+
+## 👨‍💻 Author
+
+### Purna Sai Koppadi
+
+**B.Tech — Artificial Intelligence & Machine Learning**  
+**SRKR Engineering College**
+
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/purnakoppadi)
+
 </div>
