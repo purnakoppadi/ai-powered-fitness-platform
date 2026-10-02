@@ -38,3 +38,17 @@ Thumbs.db
 # Logs
 # =============================================
 *.log
+
+# Cloudflare Origin certificates
+cloudflare-cert.pem
+cloudflare-key.pem
+
+# Cloudflare Origin certificates
+cloudflare-cert.pem
+cloudflare-key.pem
+
+# Deployment scripts and exports
+deploy-*.ps1
+*-export.yaml
+*-temp.yaml
+keycloak/realm-export.json
