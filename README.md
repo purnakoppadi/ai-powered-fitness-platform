@@ -1,538 +1,262 @@
-# 🏋️ AI-Powered Fitness Platform
+<div align="center">
 
-> A production-deployed fitness platform built with Spring Boot Microservices, React, Keycloak, RabbitMQ, PostgreSQL, MongoDB, Docker, Azure, and Cloudflare.
+# ⚡ AI-Powered Fitness Platform
+**An intelligent, cloud-native microservices architecture for fitness tracking and AI-driven recommendations.**
 
-🌐 **Live Application:** https://purnafitnes.me  
-🔗 **API:** https://api.purnafitnes.me
+[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
+[![Vite](https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&logo=vite&logoColor=FFD62E)](https://vitejs.dev/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-F2F4F9?style=for-the-badge&logo=spring-boot)](https://spring.io/projects/spring-boot)
+[![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?style=for-the-badge&logo=rabbitmq&logoColor=white)](https://www.rabbitmq.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Azure](https://img.shields.io/badge/Microsoft_Azure-0089D6?style=for-the-badge&logo=microsoft-azure&logoColor=white)](https://azure.microsoft.com/)
 
-## 📌 Overview
-
-The AI-Powered Fitness Platform started as a backend project and evolved into a complete production-deployed distributed application.
-
-The platform uses a microservices architecture with centralized configuration, service discovery, API routing, authentication, messaging, multiple databases, a React frontend, containerization, and cloud deployment.
-
-### Main components
-
-- Spring Cloud Config Server
-- Eureka Service Discovery
-- Spring Cloud Gateway
-- User Service
-- Activity Service
-- AI Service
-- Keycloak authentication
-- RabbitMQ messaging
-- PostgreSQL
-- MongoDB Atlas
-- React + Vite frontend
-- Docker
-- Azure Container Registry
-- Azure Container Instances
-- Cloudflare
+</div>
 
 ---
 
-# 🏗️ System Architecture
+## 📖 Project Overview
+
+This **AI-Powered Fitness Platform** is a production-grade, distributed system designed to track fitness activities and generate personalized health insights using Artificial Intelligence. 
+
+It was architected to demonstrate modern, enterprise-level backend engineering, focusing on microservices, event-driven communication, distributed data management, and secure identity federation. By moving away from monolithic designs, this platform showcases scalability, modularity, and high availability.
+
+### ✨ Core Capabilities
+
+- **Microservice Architecture:** Fully decoupled services using Spring Cloud (Eureka, Config Server, API Gateway).
+- **Event-Driven AI Processing:** Asynchronous communication via RabbitMQ to process AI recommendations without blocking the main thread.
+- **Polyglot Persistence:** Utilizing both Relational (PostgreSQL) and NoSQL (MongoDB) databases depending on the domain requirements.
+- **Enterprise Security:** JWT-based stateless authentication using Keycloak with the OAuth2 Authorization Code flow (with PKCE).
+- **Intelligent Insights:** Integrates with the Google Gemini API to dynamically generate personalized fitness and recovery recommendations based on workout metrics.
+- **Cloud-Native Deployment:** Containerized and deployed on Microsoft Azure Container Instances (ACI) with Cloudflare handling DNS and Edge HTTPS termination.
+
+---
+
+## 🏗️ System Architecture
+
+The system is built on a loosely coupled microservices pattern. Requests are routed through a central API Gateway which validates JWTs before forwarding them to the appropriate domain service.
 
 ```mermaid
-flowchart TB
-    U[User / Browser]
-    CF[Cloudflare]
-    FE[React Frontend]
-    KC[Keycloak]
-    GW[Spring Cloud Gateway]
-    EU[Eureka Server]
-    CS[Config Server]
-    US[User Service]
-    AS[Activity Service]
-    AI[AI Service]
-    PG[(Azure PostgreSQL)]
-    MG[(MongoDB Atlas)]
-    RMQ[RabbitMQ]
-
-    U --> CF
-    CF --> FE
-    CF --> GW
-    CF --> KC
-
-    FE --> GW
-    FE --> KC
-
-    GW --> EU
-    GW --> US
-    GW --> AS
-    GW --> AI
-
-    CS --> US
-    CS --> AS
-    CS --> AI
-    CS --> GW
-
-    US --> EU
-    AS --> EU
-    AI --> EU
-
-    US --> PG
-    AS --> MG
-    AI --> MG
-
-    US <--> RMQ
-    AS <--> RMQ
-    AI <--> RMQ
+graph TD
+    Client([React Frontend]) -->|HTTPS / REST API| Gateway[API Gateway]
+    Gateway -->|Service Discovery| Eureka[Eureka Registry]
+    
+    subgraph Spring Boot Microservices
+        UserService[User Service]
+        ActivityService[Activity Service]
+        AIService[AI Service]
+    end
+    
+    Gateway -->|Routing / JWT Validation| UserService
+    Gateway -->|Routing / JWT Validation| ActivityService
+    Gateway -->|Routing / JWT Validation| AIService
+    
+    UserService -->|Read/Write| Postgres[(PostgreSQL)]
+    ActivityService -->|Read/Write| MongoActivity[(MongoDB: Activity)]
+    AIService -->|Read/Write| MongoAI[(MongoDB: AI)]
+    
+    ActivityService -->|Publish Activity Event| RabbitMQ{RabbitMQ}
+    RabbitMQ -->|Consume Event| AIService
+    
+    AIService -->|Generate Insights| Gemini[Google Gemini API]
+    
+    Client -.->|OAuth2 / PKCE| Keycloak[Keycloak Auth Server]
+    Keycloak -.->|Issue JWT| Client
 ```
 
 ---
 
-# 🔄 Request Flow
+## 🧩 Microservices Deep Dive
 
-```text
-Browser
-   ↓
-https://purnafitnes.me
-   ↓
-Cloudflare
-   ↓
-https://api.purnafitnes.me
-   ↓
-Spring Cloud Gateway :8080
-   ↓
-Eureka Service Discovery
-   ├── User Service :8081
-   ├── Activity Service :8082
-   └── AI Service :8083
-```
-
-The Gateway provides a single public API entry point instead of exposing every microservice directly to the frontend.
+| Service | Port | Database | Responsibility |
+|---------|------|----------|----------------|
+| **Config Server** | `8888` | - | Centralized configuration management for all services (Spring Cloud Config). |
+| **Eureka** | `8761` | - | Service Registry for dynamic service discovery and load balancing. |
+| **API Gateway** | `8080` | - | Central entry point, CORS management, routing, and stateless OAuth2 JWT validation. |
+| **User Service** | `8081` | PostgreSQL | Manages user profiles, registration, and cross-service user validation. |
+| **Activity Service** | `8082` | MongoDB | Records workout metrics (duration, calories). Publishes events to RabbitMQ. |
+| **AI Service** | `8083` | MongoDB | Consumes activity events, requests insights from Gemini API, and stores recommendations. |
 
 ---
 
-# 🧩 Microservices
+## 🔐 Authentication & Security
 
-| Service | Port | Responsibility |
-|---|---:|---|
-| Config Server | 8888 | Centralized configuration |
-| Eureka Server | 8761 | Service discovery |
-| API Gateway | 8080 | Routing, security and CORS |
-| User Service | 8081 | User-related operations |
-| Activity Service | 8082 | Fitness activity operations |
-| AI Service | 8083 | AI/recommendation functionality |
-| Keycloak | 8443 | Authentication and authorization |
-| RabbitMQ | 5672 | Message broker |
-
----
-
-# ⚙️ Config Server
-
-Spring Cloud Config Server provides centralized configuration for the microservices.
-
-```text
-                 Config Server
-                      │
-          ┌───────────┼───────────┐
-          ↓           ↓           ↓
-     User Service Activity Service AI Service
-```
-
-This avoids maintaining duplicated configuration across every service.
-
----
-
-# 🔎 Eureka Service Discovery
-
-Eureka provides service registration and discovery.
-
-```text
-User Service ─────┐
-Activity Service ─┼──→ Eureka Server
-AI Service ───────┘
-                       ↑
-                       │
-                 API Gateway
-```
-
-This removes the need to hardcode service locations throughout the application.
-
----
-
-# 🚪 API Gateway
-
-The Spring Cloud Gateway acts as the main entry point for backend requests.
-
-Current route structure:
-
-```text
-/api/users/**           → User Service
-/api/activities/**      → Activity Service
-/api/recommendations/** → AI Service
-```
-
-The Gateway also provides:
-
-- JWT validation
-- CORS handling
-- Request routing
-- Service discovery integration
-
----
-
-# 🔐 Authentication & Security
-
-Authentication is implemented using **Keycloak** with OAuth2 Authorization Code Flow and PKCE.
+Security is handled via a dedicated **Keycloak** Identity and Access Management (IAM) server. The React frontend implements the **OAuth2 Authorization Code Flow with PKCE**, ensuring that tokens are securely exchanged without exposing client secrets in the browser.
 
 ```mermaid
 sequenceDiagram
     participant User
+    participant React as React Frontend
+    participant Keycloak as Keycloak Server
+    participant Gateway as API Gateway
+    participant Microservice as Protected Service
+
+    User->>React: Click "Login"
+    React->>Keycloak: Redirect to Login (Auth Code + PKCE)
+    Keycloak-->>User: Display Login Page
+    User->>Keycloak: Enter Credentials
+    Keycloak-->>React: Redirect with Authorization Code
+    React->>Keycloak: Exchange Code + PKCE Verifier for Tokens
+    Keycloak-->>React: Return Access Token (JWT)
+    React->>Gateway: API Request + Bearer JWT
+    Gateway->>Gateway: Validate JWT Signature (JWK Set URI)
+    Gateway->>Microservice: Forward Authenticated Request
+    Microservice-->>React: Return JSON Response
+```
+
+**Key Security Features:**
+- **Stateless Verification:** The API Gateway validates tokens mathematically using Keycloak's public JWK set, eliminating network latency to the auth server for every request.
+- **CORS Protection:** The gateway enforces strict Cross-Origin Resource Sharing rules, only allowing requests from the verified frontend domain.
+
+---
+
+## ⚡ Event-Driven Architecture
+
+To ensure high performance and prevent long HTTP request times, the AI recommendation generation is completely decoupled from the activity creation flow using **RabbitMQ**.
+
+```mermaid
+sequenceDiagram
     participant Frontend
-    participant Keycloak
-    participant Gateway
-    participant Service
+    participant ActivityService
+    participant RabbitMQ
+    participant AIService
+    participant GeminiAPI
 
-    User->>Frontend: Open application
-    Frontend->>Keycloak: Login + PKCE
-    Keycloak-->>Frontend: Authorization code
-    Frontend->>Keycloak: Exchange code for tokens
-    Keycloak-->>Frontend: Access token
-    Frontend->>Gateway: API request + Bearer token
-    Gateway->>Gateway: Validate JWT
-    Gateway->>Service: Forward authenticated request
-    Service-->>Gateway: Response
-    Gateway-->>Frontend: API response
-```
-
-### Security technologies
-
-- Keycloak
-- OAuth2
-- PKCE
-- JWT
-- Spring Security
-
----
-
-# 📨 RabbitMQ
-
-RabbitMQ provides a messaging layer for asynchronous communication.
-
-```text
-Producer
-   ↓
-RabbitMQ
-   ↓
-Consumer
-```
-
-Using a message broker allows components to communicate without requiring every interaction to be a direct synchronous HTTP request.
-
----
-
-# 🗄️ Database Architecture
-
-### PostgreSQL
-
-Used for relational user-service data.
-
-```text
-User Service
-     ↓
-Azure PostgreSQL
-```
-
-### MongoDB Atlas
-
-Used for document-oriented activity and AI-related data.
-
-```text
-Activity Service ──→ MongoDB Atlas
-AI Service        ──→ MongoDB Atlas
+    Frontend->>ActivityService: POST /api/activities
+    ActivityService->>ActivityService: Save to MongoDB
+    ActivityService->>RabbitMQ: Publish Event (activity.exchange)
+    ActivityService-->>Frontend: HTTP 200 OK (Instant)
+    
+    RabbitMQ-->>AIService: Consume Event (activity.queue)
+    AIService->>GeminiAPI: Send Prompt with Activity Data
+    GeminiAPI-->>AIService: AI Fitness Recommendations
+    AIService->>AIService: Save Insights to MongoDB
+    
+    Frontend->>AIService: GET /api/recommendations/...
+    AIService-->>Frontend: Return Personalized Insights
 ```
 
 ---
 
-# 🎨 Frontend
+## 🗄️ Database Architecture (Polyglot Persistence)
 
-The frontend is built using:
+Different domain models require different storage strategies.
 
-- React
-- Vite
-- JavaScript
-- HTML/CSS
-- REST API integration
-- Keycloak authentication
-
-The production frontend is served through Nginx inside a Docker container.
+| Database | Used By | Purpose & Rationale |
+|----------|---------|---------------------|
+| **PostgreSQL** | User Service | Handles structured, relational user data where ACID compliance and strict schema enforcement are critical. |
+| **MongoDB** | Activity Service | Stores unstructured/semi-structured workout metrics that vary heavily by activity type (e.g., swimming vs. weightlifting). |
+| **MongoDB** | AI Service | Stores complex, nested JSON responses returned by the Gemini AI API, allowing for flexible schema evolution. |
 
 ---
 
-# 🐳 Docker
+## ☁️ Cloud Deployment Architecture
 
-The application components are containerized.
+The application is containerized and deployed to **Microsoft Azure Container Instances (ACI)** for serverless container execution. Images are stored in **Azure Container Registry (ACR)**. **Cloudflare** sits in front of the infrastructure to provide DNS management and terminate Edge HTTPS.
 
-```text
-Source Code
-    ↓
-Docker Build
-    ↓
-Container Image
-    ↓
-Azure Container Registry
-    ↓
-Azure Container Instance
+```mermaid
+graph TD
+    Internet([Internet]) -->|HTTPS| Cloudflare[Cloudflare DNS & Edge SSL]
+    
+    Cloudflare -->|Port 80/443| FrontendACI[Frontend: Azure Container Instance]
+    Cloudflare -->|Port 8080| GatewayACI[API Gateway: Azure Container Instance]
+    Cloudflare -->|Port 8443| KeycloakACI[Keycloak: Azure Container Instance]
+    
+    subgraph Azure Cloud
+        FrontendACI
+        GatewayACI
+        KeycloakACI
+        
+        GatewayACI -.->|Internal Routing| BackendMicroservices[Backend Services]
+        
+        ACR[Azure Container Registry] -.->|Image Pull| FrontendACI
+        ACR -.->|Image Pull| GatewayACI
+        ACR -.->|Image Pull| KeycloakACI
+    end
 ```
 
----
-
-# ☁️ Azure Deployment
-
-The production application is deployed using Microsoft Azure.
-
-### Azure services
-
-- Azure Container Registry
-- Azure Container Instances
-- Azure Database for PostgreSQL
-
-The microservices and supporting components run as containers.
+**Deployment Details:**
+- **Origin SSL:** Custom Cloudflare origin certificates (`.pem` files) are mounted directly into the Azure containers via secure volume secrets.
+- **PowerShell Automation:** Custom scripts (`deploy-aci.ps1`, `deploy-keycloak.ps1`) automate the retrieval of ACR credentials and the dynamic generation of ARM YAML definitions.
 
 ---
 
-# 🌐 Custom Domain & HTTPS
+## 💻 Frontend Implementation
 
-Production domains:
+The frontend is a highly responsive Single Page Application (SPA) built with **React and Vite**.
 
-| Purpose | Domain |
-|---|---|
-| Frontend | `https://purnafitnes.me` |
-| API Gateway | `https://api.purnafitnes.me` |
-| Keycloak | `https://auth.purnafitnes.me` |
-
-Cloudflare is used for DNS, HTTPS, custom domains, and origin routing.
+- **State Management:** Redux Toolkit is used to manage global state (e.g., authenticated user details).
+- **Authentication Handling:** Utilizes `react-oauth2-code-pkce` to manage the complex OAuth2 flow seamlessly.
+- **Dynamic Routing:** React Router DOM secures protected pages (`/dashboard`, `/activities`, `/insights`) and redirects unauthenticated users to the public landing page.
 
 ---
 
-# 🛡️ CORS & Production Networking
+## 🛠️ Engineering Challenges & Solutions
 
-The production frontend runs on:
+### 1. Challenge: Synchronous AI Bottlenecks
+Generating AI responses via the Gemini API takes 2-5 seconds. Doing this synchronously during the activity save operation resulted in a terrible user experience and frequent timeout errors.
+**Solution:** Implemented RabbitMQ. The `ActivityService` now instantly saves the workout and fires an asynchronous event. The `AIService` picks it up in the background and processes the AI request, returning a rapid `200 OK` to the user immediately.
 
-```text
-https://purnafitnes.me
-```
+### 2. Challenge: Distributed Configuration Management
+Managing 6 different `application.yaml` files across different environments (local vs Azure) was error-prone and tedious.
+**Solution:** Implemented a Spring Cloud Config Server. All microservices fetch their properties centrally upon startup. Environment variables injected via Docker Compose or Azure YAML automatically override local defaults.
 
-and communicates with:
-
-```text
-https://api.purnafitnes.me
-```
-
-The Gateway is configured to handle browser preflight requests and allow the production frontend origin.
-
-Example:
-
-```text
-OPTIONS /api/activities
-
-Origin:
-https://purnafitnes.me
-```
+### 3. Challenge: Secure Cloudflare-to-Azure HTTPS
+Azure Container Instances do not have native managed HTTPS certificates like Azure App Service.
+**Solution:** Generated Cloudflare Origin CA certificates and securely mounted them as secrets into the container volumes using PowerShell scripting. Configured the Keycloak and Frontend containers to terminate SSL locally using these mounted certs.
 
 ---
 
-# 🧠 Major Engineering Challenges & Solutions
+## 📦 Technology Stack
 
-| Challenge | Solution |
-|---|---|
-| Understanding microservice communication | Eureka + API Gateway |
-| Centralized configuration | Spring Cloud Config |
-| Routing multiple services | Spring Cloud Gateway |
-| Authentication | Keycloak + OAuth2 + PKCE |
-| Asynchronous messaging | RabbitMQ |
-| Cloud deployment | Docker + Azure |
-| HTTPS | Cloudflare + certificates |
-| Browser CORS errors | Spring Security + Gateway CORS |
-| Cloudflare 522 | Origin Rule routing API traffic to Gateway port 8080 |
-| Production frontend variables | Corrected Docker/Vite production build configuration |
-| Keycloak production redirect error | Added production redirect URI and web origin |
+### **Frontend**
+- React 18 / Vite
+- Redux Toolkit
+- React Router DOM
+- OAuth2 PKCE Client
 
-One of the most valuable parts of the project was debugging issues that only appeared after moving from local development to a real production environment.
+### **Backend (Microservices)**
+- Java 17
+- Spring Boot 3
+- Spring Cloud (Gateway, Config, Eureka)
+- Spring Security (OAuth2 Resource Server)
+- Spring AMQP (RabbitMQ)
 
----
+### **Databases & Messaging**
+- PostgreSQL (Relational)
+- MongoDB (NoSQL Document)
+- RabbitMQ (Message Broker)
 
-# 🔧 Local Development
-
-## Prerequisites
-
-- Java
-- Maven
-- Node.js
-- npm
-- Docker
-- PostgreSQL
-- MongoDB
-- RabbitMQ
-- Keycloak
-- Git
-
-## Clone
-
-```bash
-git clone https://github.com/purnakoppadi/ai-powered-fitness-platform.git
-cd ai-powered-fitness-platform
-```
-
-## Backend
-
-Start each required Spring Boot service using its normal Maven workflow:
-
-```bash
-mvn spring-boot:run
-```
-
-Start infrastructure and dependencies required by your local configuration before dependent services.
-
-## Frontend
-
-```bash
-cd fitness-app-frontend
-npm install
-npm run dev
-```
+### **Infrastructure & DevOps**
+- Docker & Docker Compose
+- Microsoft Azure (Container Instances, Container Registry)
+- Cloudflare (DNS, HTTPS)
+- Google Gemini AI API
 
 ---
 
-# 🔑 Environment Variables
+## 🚀 Local Development
 
-Secrets and credentials are intentionally not stored in this repository.
+### Prerequisites
+- Java 17+
+- Node.js 18+
+- Docker & Docker Compose
 
-Typical configuration includes:
-
-```env
-DATABASE_URL=
-MONGODB_URI=
-KEYCLOAK_URL=
-KEYCLOAK_JWK_URI=
-FRONTEND_CORS_ORIGIN=
-VITE_API_URL=
-VITE_KEYCLOAK_AUTH_URL=
-VITE_KEYCLOAK_TOKEN_URL=
-VITE_REDIRECT_URI=
-```
-
-> Never commit passwords, private keys, access tokens, database credentials, or cloud credentials to GitHub.
-
----
-
-# 📂 Project Structure
-
-```text
-AI-Powered Fitness Project/
-│
-├── configserver/
-├── eureka/
-├── gateway/
-├── userservice/
-├── activityservice/
-├── aiservice/
-├── keycloak/
-├── fitness-app-frontend/
-│
-├── .gitignore
-└── README.md
-```
+### Running the Stack
+1. Clone the repository.
+2. Rename `.env.example` (or configure your `.env`) with your `GEMINI_API_KEY`, database passwords, and Keycloak credentials.
+3. Start the entire infrastructure using Docker Compose:
+   ```bash
+   docker-compose up --build
+   ```
+4. Access the applications:
+   - **Frontend:** `http://localhost:5173`
+   - **Eureka Dashboard:** `http://localhost:8761`
+   - **Keycloak Admin:** `http://localhost:8181`
+   - **RabbitMQ Dashboard:** `http://localhost:15672` (if enabled in compose)
 
 ---
 
-# 🚀 Production Deployment Flow
-
-```text
-Developer
-   ↓
-GitHub
-   ↓
-Docker Build
-   ↓
-Azure Container Registry
-   ↓
-Azure Container Instances
-   ↓
-Cloudflare
-   ├── purnafitnes.me
-   ├── api.purnafitnes.me
-   └── auth.purnafitnes.me
-```
-
----
-
-# 📊 What I Learned
-
-This project gave me practical experience with:
-
-- Microservice architecture
-- Service discovery
-- Centralized configuration
-- API Gateway patterns
-- Inter-service communication
-- REST APIs
-- Event-driven messaging
-- OAuth2 and PKCE
-- JWT security
-- Docker containerization
-- Azure deployment
-- DNS and custom domains
-- HTTPS and certificates
-- CORS
-- Cloudflare routing
-- Production debugging
-- Distributed-system troubleshooting
-
-The project began as a backend idea and evolved into a complete production-deployed application.
-
----
-
-# 🔮 Future Improvements
-
-- GitHub Actions CI/CD
-- Kubernetes deployment
-- Centralized logging
-- Distributed tracing
-- Health monitoring and alerts
-- Azure Key Vault for secrets
-- API Gateway rate limiting
-- Automated database migrations
-- Expanded AI recommendations
-- More automated tests
-- Improved scalability and resilience
-
----
-
-# 🛠️ Technology Stack
-
-### Backend
-Java · Spring Boot · Spring Security · Spring Cloud · Spring Cloud Gateway · Spring Cloud Config · Eureka · Maven
-
-### Frontend
-React · Vite · JavaScript · HTML · CSS
-
-### Security
-Keycloak · OAuth2 · PKCE · JWT
-
-### Messaging
-RabbitMQ
-
-### Databases
-PostgreSQL · MongoDB Atlas
-
-### DevOps / Cloud
-Docker · Azure Container Registry · Azure Container Instances · Azure Database for PostgreSQL · Cloudflare · GitHub
-
----
-
-# 👨‍💻 Author
-
-**Purna Koppadi**
-
-B.Tech — Artificial Intelligence & Machine Learning  
-SRKR Engineering College | Class of 2028
-
----
-
-## ⭐ Project Highlight
-
-> **Built from a backend project idea into a production-deployed microservices application, including service discovery, centralized configuration, API Gateway, authentication, messaging, databases, containerization, Azure deployment, HTTPS, and Cloudflare networking.**
+<div align="center">
+  <i>Built to demonstrate production-ready software engineering, cloud architecture, and microservice design patterns.</i>
+</div>
