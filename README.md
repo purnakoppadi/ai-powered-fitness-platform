@@ -1,7 +1,7 @@
 <div align="center">
 
 # ⚡ AI-Powered Fitness Platform
-**An intelligent, cloud-native microservices architecture for fitness tracking and AI-driven recommendations.**
+**A full-stack, cloud-native microservices platform for fitness tracking and AI-driven recommendations.**
 
 [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
 [![Vite](https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&logo=vite&logoColor=FFD62E)](https://vitejs.dev/)
@@ -17,18 +17,19 @@
 
 ## 📖 Project Overview
 
-This **AI-Powered Fitness Platform** is a production-grade, distributed system designed to track fitness activities and generate personalized health insights using Artificial Intelligence. 
+This **AI-Powered Fitness Platform** is a distributed microservices system designed to track fitness activities and generate personalized health insights using Artificial Intelligence. 
 
-It was architected to demonstrate modern, enterprise-level backend engineering, focusing on microservices, event-driven communication, distributed data management, and secure identity federation. By moving away from monolithic designs, this platform showcases scalability, modularity, and high availability.
+It serves as a comprehensive portfolio project demonstrating real-world backend engineering, focusing on microservice decoupling, event-driven communication, distributed data management, and secure identity federation.
 
-### ✨ Core Capabilities
+### ✨ Key Highlights
 
-- **Microservice Architecture:** Fully decoupled services using Spring Cloud (Eureka, Config Server, API Gateway).
-- **Event-Driven AI Processing:** Asynchronous communication via RabbitMQ to process AI recommendations without blocking the main thread.
-- **Polyglot Persistence:** Utilizing both Relational (PostgreSQL) and NoSQL (MongoDB) databases depending on the domain requirements.
-- **Enterprise Security:** JWT-based stateless authentication using Keycloak with the OAuth2 Authorization Code flow (with PKCE).
-- **Intelligent Insights:** Integrates with the Google Gemini API to dynamically generate personalized fitness and recovery recommendations based on workout metrics.
-- **Cloud-Native Deployment:** Containerized and deployed on Microsoft Azure Container Instances (ACI) with Cloudflare handling DNS and Edge HTTPS termination.
+A quick summary of the technical depth demonstrated in this repository:
+- **Microservices:** Decoupled architecture using Spring Cloud (Eureka, Config Server, API Gateway).
+- **Frontend:** Single Page Application built with React 19 and Vite 8.
+- **Event-Driven AI:** Asynchronous communication via RabbitMQ for non-blocking Google Gemini API integration.
+- **Polyglot Persistence:** Utilizing both Relational (PostgreSQL) and NoSQL (MongoDB) databases.
+- **Enterprise Security:** Stateless JWT authentication via Keycloak using OAuth2 Authorization Code flow + PKCE.
+- **Cloud Deployment:** Containerized and deployed on Microsoft Azure Container Instances (ACI) with Cloudflare handling DNS and Edge HTTPS termination.
 
 ---
 
@@ -70,7 +71,7 @@ graph TD
 
 | Service | Port | Database | Responsibility |
 |---------|------|----------|----------------|
-| **Config Server** | `8888` | - | Centralized configuration management for all services (Spring Cloud Config). |
+| **Config Server** | `8888` | - | Centralized configuration management for all services (classpath-backed). |
 | **Eureka** | `8761` | - | Service Registry for dynamic service discovery and load balancing. |
 | **API Gateway** | `8080` | - | Central entry point, CORS management, routing, and stateless OAuth2 JWT validation. |
 | **User Service** | `8081` | PostgreSQL | Manages user profiles, registration, and cross-service user validation. |
@@ -105,14 +106,14 @@ sequenceDiagram
 ```
 
 **Key Security Features:**
-- **Stateless Verification:** The API Gateway validates tokens mathematically using Keycloak's public JWK set, eliminating network latency to the auth server for every request.
+- **Stateless Verification:** The API Gateway validates tokens mathematically using Keycloak's public JWK set (`jwk-set-uri`), eliminating network latency to the auth server for every request.
 - **CORS Protection:** The gateway enforces strict Cross-Origin Resource Sharing rules, only allowing requests from the verified frontend domain.
 
 ---
 
 ## ⚡ Event-Driven Architecture
 
-To ensure high performance and prevent long HTTP request times, the AI recommendation generation is completely decoupled from the activity creation flow using **RabbitMQ**.
+To prevent long HTTP request times caused by external API latency, the AI recommendation generation is decoupled from the activity creation flow using **RabbitMQ**.
 
 ```mermaid
 sequenceDiagram
@@ -124,7 +125,7 @@ sequenceDiagram
 
     Frontend->>ActivityService: POST /api/activities
     ActivityService->>ActivityService: Save to MongoDB
-    ActivityService->>RabbitMQ: Publish Event (activity.exchange)
+    ActivityService->>RabbitMQ: Publish Event (fitness.exchange, key: activity.tracking)
     ActivityService-->>Frontend: HTTP 200 OK (Instant)
     
     RabbitMQ-->>AIService: Consume Event (activity.queue)
@@ -146,7 +147,7 @@ Different domain models require different storage strategies.
 |----------|---------|---------------------|
 | **PostgreSQL** | User Service | Handles structured, relational user data where ACID compliance and strict schema enforcement are critical. |
 | **MongoDB** | Activity Service | Stores unstructured/semi-structured workout metrics that vary heavily by activity type (e.g., swimming vs. weightlifting). |
-| **MongoDB** | AI Service | Stores complex, nested JSON responses returned by the Gemini AI API, allowing for flexible schema evolution. |
+| **MongoDB** | AI Service | Stores complex, nested JSON responses returned by the Gemini AI API, allowing for flexible schema evolution without migrations. |
 
 ---
 
@@ -167,7 +168,7 @@ graph TD
         GatewayACI
         KeycloakACI
         
-        GatewayACI -.->|Internal Routing| BackendMicroservices[Backend Services]
+        GatewayACI -.->|Internal Routing| BackendMicroservices[Backend Services ACI]
         
         ACR[Azure Container Registry] -.->|Image Pull| FrontendACI
         ACR -.->|Image Pull| GatewayACI
@@ -177,7 +178,7 @@ graph TD
 
 **Deployment Details:**
 - **Origin SSL:** Custom Cloudflare origin certificates (`.pem` files) are mounted directly into the Azure containers via secure volume secrets.
-- **PowerShell Automation:** Custom scripts (`deploy-aci.ps1`, `deploy-keycloak.ps1`) automate the retrieval of ACR credentials and the dynamic generation of ARM YAML definitions.
+- **PowerShell Automation:** Custom scripts (`deploy-aci.ps1`, `deploy-gateway.ps1`, `deploy-keycloak.ps1`) automate the retrieval of ACR credentials and the dynamic generation of ARM YAML definitions.
 
 ---
 
@@ -186,39 +187,46 @@ graph TD
 The frontend is a highly responsive Single Page Application (SPA) built with **React and Vite**.
 
 - **State Management:** Redux Toolkit is used to manage global state (e.g., authenticated user details).
-- **Authentication Handling:** Utilizes `react-oauth2-code-pkce` to manage the complex OAuth2 flow seamlessly.
+- **Authentication Handling:** Utilizes `react-oauth2-code-pkce` to manage the complex OAuth2 flow securely.
 - **Dynamic Routing:** React Router DOM secures protected pages (`/dashboard`, `/activities`, `/insights`) and redirects unauthenticated users to the public landing page.
 
 ---
 
 ## 🛠️ Engineering Challenges & Solutions
 
-### 1. Challenge: Synchronous AI Bottlenecks
-Generating AI responses via the Gemini API takes 2-5 seconds. Doing this synchronously during the activity save operation resulted in a terrible user experience and frequent timeout errors.
-**Solution:** Implemented RabbitMQ. The `ActivityService` now instantly saves the workout and fires an asynchronous event. The `AIService` picks it up in the background and processes the AI request, returning a rapid `200 OK` to the user immediately.
+### 1. Synchronous AI Bottlenecks
+**Challenge:** Synchronous external API calls for AI insights blocked the main request thread, creating potential latency bottlenecks and risking request timeouts during activity logging.  
+**Engineering Decision:** Implement an asynchronous, event-driven architecture using RabbitMQ.  
+**Implementation:** The `ActivityService` instantly saves the workout to MongoDB and publishes an event to `fitness.exchange`. The `AIService` consumes this event from `activity.queue` in the background and processes the Google Gemini API request asynchronously.  
+**Result:** Activity logging returns a rapid HTTP 200 OK to the client immediately, ensuring a highly responsive user experience without being coupled to the latency of external AI processing.  
 
-### 2. Challenge: Distributed Configuration Management
-Managing 6 different `application.yaml` files across different environments (local vs Azure) was error-prone and tedious.
-**Solution:** Implemented a Spring Cloud Config Server. All microservices fetch their properties centrally upon startup. Environment variables injected via Docker Compose or Azure YAML automatically override local defaults.
+### 2. Distributed Configuration Management
+**Challenge:** Managing 6 different `application.yaml` files across different environments (local vs Azure) was error-prone and tedious.  
+**Engineering Decision:** Centralize configuration management using Spring Cloud Config.  
+**Implementation:** Deployed a dedicated Config Server that serves `.yaml` profiles from its classpath. Microservices fetch their properties centrally upon startup using the `spring-cloud-starter-config` client.  
+**Result:** Configuration is managed in a single location, allowing environment variables injected via Docker Compose or Azure YAML to dynamically override local defaults seamlessly.  
 
-### 3. Challenge: Secure Cloudflare-to-Azure HTTPS
-Azure Container Instances do not have native managed HTTPS certificates like Azure App Service.
-**Solution:** Generated Cloudflare Origin CA certificates and securely mounted them as secrets into the container volumes using PowerShell scripting. Configured the Keycloak and Frontend containers to terminate SSL locally using these mounted certs.
+### 3. Secure Cloudflare-to-Azure HTTPS
+**Challenge:** Azure Container Instances do not have native managed HTTPS certificates like Azure App Service, making secure edge termination difficult.  
+**Engineering Decision:** Utilize Cloudflare Origin CA certificates and securely mount them directly into the Azure containers.  
+**Implementation:** Generated Cloudflare Origin CA `.pem` certificates and used custom PowerShell automation scripts (`deploy-aci.ps1`, `deploy-keycloak.ps1`) to securely mount them as volume secrets. The Keycloak and Frontend containers were configured to terminate SSL locally using these mounted certificates.  
+**Result:** End-to-end encrypted HTTPS traffic from Cloudflare Edge to the Azure Container Instances, ensuring a secure production deployment without the need for an expensive application gateway.  
 
 ---
 
 ## 📦 Technology Stack
 
 ### **Frontend**
-- React 18 / Vite
+- React 19.2.8 / Vite 8.3.0
+- Node.js 20+
 - Redux Toolkit
 - React Router DOM
-- OAuth2 PKCE Client
+- OAuth2 PKCE Client (`react-oauth2-code-pkce`)
 
 ### **Backend (Microservices)**
-- Java 17
-- Spring Boot 3
-- Spring Cloud (Gateway, Config, Eureka)
+- Java 25
+- Spring Boot 4.1.1
+- Spring Cloud 2025.1.3 (Gateway, Config, Eureka)
 - Spring Security (OAuth2 Resource Server)
 - Spring AMQP (RabbitMQ)
 
@@ -235,11 +243,32 @@ Azure Container Instances do not have native managed HTTPS certificates like Azu
 
 ---
 
+## 📂 Project Structure
+
+```text
+AI-Powered Fitness Project/
+├── activityservice/        # Spring Boot microservice (MongoDB, RabbitMQ producer)
+├── aiservice/              # Spring Boot microservice (MongoDB, RabbitMQ consumer)
+├── configserver/           # Spring Cloud Config Server
+├── eureka/                 # Spring Cloud Eureka Service Registry
+├── fitness-app-frontend/   # React 19 / Vite SPA
+├── gateway/                # Spring Cloud API Gateway (OAuth2 Resource Server)
+├── keycloak/               # IAM Configuration and Realm Export
+├── userservice/            # Spring Boot microservice (PostgreSQL)
+├── docker-compose.yml      # Local development infrastructure
+├── deploy-aci.ps1          # Azure Container Instances deployment script
+├── deploy-gateway.ps1      # Azure Gateway deployment script
+├── deploy-keycloak.ps1     # Azure Keycloak deployment script
+└── README.md
+```
+
+---
+
 ## 🚀 Local Development
 
 ### Prerequisites
-- Java 17+
-- Node.js 18+
+- Java 25+
+- Node.js 20+
 - Docker & Docker Compose
 
 ### Running the Stack
@@ -267,7 +296,7 @@ Azure Container Instances do not have native managed HTTPS certificates like Azu
 
 ### Purna Sai Koppadi
 
-**B.Tech — Artificial Intelligence & Machine Learning**  
+**B.Tech — Artificial Intelligence & Machine Learning**<br>
 **SRKR Engineering College**
 
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/purnakoppadi)
