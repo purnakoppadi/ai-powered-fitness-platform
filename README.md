@@ -4,7 +4,7 @@
 **A full-stack, cloud-native microservices platform for fitness tracking and AI-driven recommendations.**
 
 <p align="center">
-  <a href="https://purnafitnes.me/"><strong>Live Frontend</strong></a> · 
+  <a href="https://purnafitnes.me/"><strong>Live Frontend</strong></a>
 </p>
 
 [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
